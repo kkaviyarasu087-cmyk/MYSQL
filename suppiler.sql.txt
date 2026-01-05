@@ -1,0 +1,65 @@
+CREATE DATABASE inventarystock;
+USE inventarystock;
+CREATE TABLE inventsupp (
+    supp_id INT PRIMARY KEY,
+    supp_name VARCHAR(50)
+);
+CREATE TABLE products (
+    prod_id INT PRIMARY KEY,
+    prod_name VARCHAR(50),
+    supp_id INT,
+    price DECIMAL(10,2),
+    FOREIGN KEY (supp_id) REFERENCES inventsupp(supp_id)
+);
+CREATE TABLE stock (
+    sto_id INT PRIMARY KEY,
+    prod_id INT,
+    quantity INT,
+    FOREIGN KEY (prod_id) REFERENCES products(prod_id)
+);
+INSERT INTO inventsupp VALUES
+(1, 'Kavi'),
+(2, 'Yarasu'),
+(3, 'Ravi'),
+(4, 'Avi');
+INSERT INTO products (prod_id, prod_name, supp_id) VALUES
+(101, 'Rice', 1),
+(102, 'Chocolate', 2),
+(103, 'Egg', 3),
+(104, 'Aavin', 4);
+INSERT INTO stock VALUES
+(11, 101, 5),
+(22, 102, 4),
+(33, 103, 3),
+(44, 104, 4);
+SELECT * FROM inventsupp;
+SELECT * FROM products;
+SELECT * FROM stock;
+UPDATE stock SET quantity = 22 WHERE sto_id = 22;
+DELETE FROM stock WHERE sto_id = 44;
+START TRANSACTION;
+SAVEPOINT sp1;
+UPDATE products SET price = 50.00 WHERE prod_id = 101;
+ROLLBACK TO sp1;
+COMMIT;
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    prod_id INT,
+    FOREIGN KEY (prod_id)
+        REFERENCES products(prod_id)
+        ON DELETE CASCADE
+);
+CREATE TABLE returns (
+    return_id INT PRIMARY KEY,
+    supp_id INT,
+    FOREIGN KEY (supp_id)
+        REFERENCES inventsupp(supp_id)
+        ON DELETE SET NULL
+);
+CREATE TABLE complaints (
+    comp_id INT PRIMARY KEY,
+    supp_id INT,
+    FOREIGN KEY (supp_id)
+        REFERENCES inventsupp(supp_id)
+        ON DELETE SET NULL
+);
